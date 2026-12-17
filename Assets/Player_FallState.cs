@@ -26,13 +26,22 @@ public class Player_FallState : Player_AirborneState
     public override void Update()
     {
         base.Update();
+
+        
     
-        // if player detects ground below , go to idle state
 
         if(player.isGrounded)
         {
             stateMachine.ChangeState(player.idleState);
+            player.Flip();
+        }
+
+        if(player.wallDetected)
+        {
+            stateMachine.ChangeState(player.wallSlideState);
         }
     }
+
+    
 
 }
