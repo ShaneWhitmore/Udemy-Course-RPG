@@ -32,7 +32,9 @@ public abstract class EntityState
     public virtual void Update()
     {
         //run logic of the state here
-        Debug.Log("I update: " + animBoolName);
+        //Debug.Log("I update: " + animBoolName);
+
+        animator.SetFloat("yVelocity" , rb.linearVelocity.y);
     }
 
 
