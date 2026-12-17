@@ -6,22 +6,36 @@ public class Player : MonoBehaviour
 
     public Animator animator { get; private set; }
 
-    public Rigidbody2D rb {get; private set;}
+    public Rigidbody2D rb { get; private set; }
 
     private StateMachine stateMachine;
 
-    private PlayerInputSet playerInputSet;
+    public PlayerInputSet playerInputSet { get; private set; }
 
     public Player_IdleState idleState { get; private set; }
     public Player_MoveState moveState { get; private set; }
+    public Player_JumpState jumpState { get; private set; }
+    public Player_FallState fallState { get; private set; }
 
     public Vector2 moveInput { get; private set; }
 
     private bool facingRight = true;
 
 
-    [UnitHeaderInspectable("Movement Details")]
-    public float moveSpeed = 2f;
+    [Header("Movement Details")]
+    public float moveSpeed;
+    public float jumpForce = 5f;
+
+    public float inAirMoveMultiplier = 0.7f;
+
+
+    [Header("Colission Detection")]
+    [SerializeField] private float groundCheckDistance;
+    [SerializeField] private LayerMask whatIsGround;
+    public bool isGrounded {get ; private set;}
+
+
+
 
     private void Awake()
     {
@@ -34,6 +48,9 @@ public class Player : MonoBehaviour
 
         idleState = new Player_IdleState(this, stateMachine, "idle");
         moveState = new Player_MoveState(this, stateMachine, "move");
+        jumpState = new Player_JumpState(this, stateMachine, "jumpFall");
+        fallState = new Player_FallState(this, stateMachine, "jumpFall");
+
     }
 
     private void OnEnable()
@@ -56,10 +73,11 @@ public class Player : MonoBehaviour
 
     private void Update()
     {
+        HandleCollisionDetection();
         stateMachine.UpdateActiveState();
     }
 
-    public void SetVelocity(float xVel , float yVel)
+    public void SetVelocity(float xVel, float yVel)
     {
         rb.linearVelocity = new Vector2(xVel, yVel);
         HandleFlip(xVel);
@@ -67,11 +85,11 @@ public class Player : MonoBehaviour
 
     private void HandleFlip(float xVel)
     {
-        if(xVel > 0 && !facingRight)
+        if (xVel > 0 && !facingRight)
         {
             Flip();
         }
-        else if( xVel < 0 && facingRight)
+        else if (xVel < 0 && facingRight)
         {
             Flip();
         }
@@ -79,7 +97,22 @@ public class Player : MonoBehaviour
 
     private void Flip()
     {
-        transform.Rotate(0,180,0);
+        transform.Rotate(0, 180, 0);
         facingRight = !facingRight;
+    }
+
+
+
+    private void HandleCollisionDetection()
+    {
+        isGrounded = Physics2D.Raycast(transform.position, Vector2.down , groundCheckDistance , whatIsGround);        
+        Debug.Log("isGrounded");
+    }
+
+
+
+    void OnDrawGizmos()
+    {
+        Gizmos.DrawLine(transform.position , transform.position + new Vector3( 0, -groundCheckDistance , 0));
     }
 }
