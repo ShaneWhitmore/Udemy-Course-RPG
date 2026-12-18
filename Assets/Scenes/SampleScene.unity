@@ -764,6 +764,8 @@ MonoBehaviour:
   moveSpeed: 10
   jumpForce: 12
   inAirMoveMultiplier: 0.7
+  wallSlideSlowMultiplier: 0.7
+  wallJumpDirection: {x: 6, y: 12}
   groundCheckDistance: 1.4
   wallCheckDistance: 0.67
   whatIsGround:
