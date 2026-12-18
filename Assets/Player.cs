@@ -18,6 +18,8 @@ public class Player : MonoBehaviour
     public Player_FallState fallState { get; private set; }
     public Player_WallSlideState wallSlideState { get ; private set;}
 
+    public Player_WallJumpState wallJumpState {get ; private set ;}
+
     public Vector2 moveInput { get; private set; }
 
     private bool facingRight = true;
@@ -30,7 +32,9 @@ public class Player : MonoBehaviour
     public float inAirMoveMultiplier = 0.7f;
     public float wallSlideSlowMultiplier = 0.7f;
 
-    private int facingDirection = 1;
+    public int facingDirection {get; private set; }= 1;
+
+    public Vector2 wallJumpDirection;
 
 
     [Header("Colission Detection")]
@@ -57,6 +61,7 @@ public class Player : MonoBehaviour
         jumpState = new Player_JumpState(this, stateMachine, "jumpFall");
         fallState = new Player_FallState(this, stateMachine, "jumpFall");
         wallSlideState = new Player_WallSlideState(this,stateMachine, "wallSlide");
+        wallJumpState = new Player_WallJumpState(this, stateMachine , "jumpFall");
 
     }
 

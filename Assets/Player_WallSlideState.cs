@@ -15,6 +15,9 @@ public class Player_WallSlideState : EntityState
 
         HandleWallSlide();
 
+        if(player.playerInputSet.Player.Jump.WasPressedThisFrame())
+            stateMachine.ChangeState(player.wallJumpState);
+
 
         if (player.isGrounded)
         {
