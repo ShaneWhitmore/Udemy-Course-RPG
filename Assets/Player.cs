@@ -20,6 +20,10 @@ public class Player : MonoBehaviour
 
     public Player_WallJumpState wallJumpState {get ; private set ;}
 
+    public Player_DashState dashState { get ; private set ;}
+
+    public Player_AttackState attackState { get; private set;}
+
     public Vector2 moveInput { get; private set; }
 
     private bool facingRight = true;
@@ -31,6 +35,11 @@ public class Player : MonoBehaviour
 
     public float inAirMoveMultiplier = 0.7f;
     public float wallSlideSlowMultiplier = 0.7f;
+
+    public float dashDuration = 0.4f;
+
+
+    public float dashSpeed = 6f;
 
     public int facingDirection {get; private set; }= 1;
 
@@ -62,6 +71,8 @@ public class Player : MonoBehaviour
         fallState = new Player_FallState(this, stateMachine, "jumpFall");
         wallSlideState = new Player_WallSlideState(this,stateMachine, "wallSlide");
         wallJumpState = new Player_WallJumpState(this, stateMachine , "jumpFall");
+        dashState = new Player_DashState(this , stateMachine , "dash");
+        attackState = new Player_AttackState(this, stateMachine , "attack");
 
     }
 
