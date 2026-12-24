@@ -45,6 +45,12 @@ public class Player : MonoBehaviour
 
     public Vector2 wallJumpDirection;
 
+    [Header("Attack Velocity")]
+    public Vector2[] attackVelocity;
+    public float attackVelocityDuration = 0.1f;
+
+    public float comboResetTime = 1f;
+
 
     [Header("Colission Detection")]
     [SerializeField] private float groundCheckDistance;
@@ -98,6 +104,11 @@ public class Player : MonoBehaviour
     {
         HandleCollisionDetection();
         stateMachine.UpdateActiveState();
+    }
+
+    public void CallAnimationTrigger()
+    {
+        stateMachine.currentState.CallAnimationTrigger();
     }
 
     public void SetVelocity(float xVel, float yVel)

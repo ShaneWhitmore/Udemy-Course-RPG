@@ -14,6 +14,8 @@ public abstract class EntityState
 
     protected float stateTimer;
 
+    protected bool triggerCalled;
+
     public EntityState(Player player, StateMachine stateMachine, string animeBoolName)
     {
         this.player = player;
@@ -28,6 +30,7 @@ public abstract class EntityState
     public virtual void Enter()
     {
         animator.SetBool(animBoolName, true);
+        triggerCalled = false;
     }
 
 
@@ -42,10 +45,15 @@ public abstract class EntityState
         if (player.playerInputSet.Player.Dash.WasPressedThisFrame() && CanDash())
             stateMachine.ChangeState(player.dashState);
 
-        if (player.playerInputSet.Player.Attack.WasPressedThisFrame())
+
+        if (player.isGrounded)
         {
-            stateMachine.ChangeState(player.attackState);
+            if (player.playerInputSet.Player.Attack.WasPressedThisFrame())
+            {
+                stateMachine.ChangeState(player.attackState);
+            }
         }
+
     }
 
 
@@ -53,6 +61,11 @@ public abstract class EntityState
     {
         // called every time we exti state and change to a new one
         animator.SetBool(animBoolName, false);
+    }
+
+    public void CallAnimationTrigger()
+    {
+        triggerCalled = true;   
     }
 
 
@@ -63,7 +76,7 @@ public abstract class EntityState
             return false;
         }
 
-        if(stateMachine.currentState == player.dashState)
+        if (stateMachine.currentState == player.dashState)
             return false;
 
 
