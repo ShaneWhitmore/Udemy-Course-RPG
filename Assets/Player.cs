@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -50,6 +51,8 @@ public class Player : MonoBehaviour
     public float attackVelocityDuration = 0.1f;
 
     public float comboResetTime = 1f;
+
+    private Coroutine queuedAttackCo;
 
 
     [Header("Colission Detection")]
@@ -144,6 +147,20 @@ public class Player : MonoBehaviour
         wallDetected = Physics2D.Raycast(transform.position, Vector2.right * facingDirection, wallCheckDistance, whatIsGround);
 
         Debug.Log("isGrounded");
+    }
+
+    public void EnterAttackStateWithDelay()
+    {
+        if (queuedAttackCo != null)
+            StopCoroutine(queuedAttackCo);
+
+        queuedAttackCo = StartCoroutine(EnterAttackStateWithDelayCo());
+    }
+
+    private IEnumerator EnterAttackStateWithDelayCo()
+    {
+        yield return new WaitForEndOfFrame();
+        stateMachine.ChangeState(attackState);
     }
 
 

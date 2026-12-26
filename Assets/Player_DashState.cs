@@ -4,6 +4,7 @@ public class Player_DashState : EntityState
 {
 
     private float originalGravityScale;
+    private int dashDir;
 
     public Player_DashState(Player player, StateMachine stateMachine, string stateName) : base(player, stateMachine, stateName)
     {
@@ -16,6 +17,7 @@ public class Player_DashState : EntityState
         base.Enter();
 
         stateTimer = player.dashDuration;
+        dashDir = player.moveInput.x != 0 ? ((int)player.moveInput.x) : player.facingDirection;
 
         originalGravityScale = rb.gravityScale;
         rb.gravityScale = 0;
@@ -26,7 +28,7 @@ public class Player_DashState : EntityState
     {
         base.Update();
         CancelDashIfNeeded();
-        player.SetVelocity(player.dashSpeed * player.moveInput.x, 0);
+        player.SetVelocity(player.dashSpeed * dashDir, 0);
 
         if (stateTimer <= 0)
         {
