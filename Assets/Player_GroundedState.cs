@@ -26,5 +26,10 @@ public class Player_GroundedState : EntityState
         {
             stateMachine.ChangeState(player.jumpState);
         }
+
+        if(player.playerInputSet.Player.Attack.WasPressedThisFrame())
+        {
+            stateMachine.ChangeState(player.attackState);
+        }    
     }
 }

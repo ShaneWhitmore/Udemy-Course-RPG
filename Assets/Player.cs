@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -16,13 +17,15 @@ public class Player : MonoBehaviour
     public Player_MoveState moveState { get; private set; }
     public Player_JumpState jumpState { get; private set; }
     public Player_FallState fallState { get; private set; }
-    public Player_WallSlideState wallSlideState { get ; private set;}
+    public Player_WallSlideState wallSlideState { get; private set; }
 
-    public Player_WallJumpState wallJumpState {get ; private set ;}
+    public Player_WallJumpState wallJumpState { get; private set; }
 
-    public Player_DashState dashState { get ; private set ;}
+    public Player_DashState dashState { get; private set; }
 
-    public Player_AttackState attackState { get; private set;}
+    public Player_AttackState attackState { get; private set; }
+
+    public Player_JumpAttackState jumpAttackState { get; private set; }
 
     public Vector2 moveInput { get; private set; }
 
@@ -41,15 +44,27 @@ public class Player : MonoBehaviour
 
     public float dashSpeed = 6f;
 
-    public int facingDirection {get; private set; }= 1;
+    public int facingDirection { get; private set; } = 1;
 
     public Vector2 wallJumpDirection;
+
+    [Header("Attack Velocity")]
+    public Vector2[] attackVelocity;
+    public Vector2 jumpAttackVelocity;
+    public float attackVelocityDuration = 0.1f;
+
+    public float comboResetTime = 1f;
+
+    private Coroutine queuedAttackCo;
 
 
     [Header("Colission Detection")]
     [SerializeField] private float groundCheckDistance;
     [SerializeField] private float wallCheckDistance;
     [SerializeField] private LayerMask whatIsGround;
+    [SerializeField] private Transform primaryWallCheck;
+    [SerializeField] private Transform secondaryWallCheck;
+
     public bool isGrounded { get; private set; }
     public bool wallDetected { get; private set; }
 
@@ -69,10 +84,11 @@ public class Player : MonoBehaviour
         moveState = new Player_MoveState(this, stateMachine, "move");
         jumpState = new Player_JumpState(this, stateMachine, "jumpFall");
         fallState = new Player_FallState(this, stateMachine, "jumpFall");
-        wallSlideState = new Player_WallSlideState(this,stateMachine, "wallSlide");
-        wallJumpState = new Player_WallJumpState(this, stateMachine , "jumpFall");
-        dashState = new Player_DashState(this , stateMachine , "dash");
-        attackState = new Player_AttackState(this, stateMachine , "attack");
+        wallSlideState = new Player_WallSlideState(this, stateMachine, "wallSlide");
+        wallJumpState = new Player_WallJumpState(this, stateMachine, "jumpFall");
+        dashState = new Player_DashState(this, stateMachine, "dash");
+        attackState = new Player_AttackState(this, stateMachine, "attack");
+        jumpAttackState = new Player_JumpAttackState(this, stateMachine, "jumpAttack");
 
     }
 
@@ -98,6 +114,11 @@ public class Player : MonoBehaviour
     {
         HandleCollisionDetection();
         stateMachine.UpdateActiveState();
+    }
+
+    public void CallAnimationTrigger()
+    {
+        stateMachine.currentState.CallAnimationTrigger();
     }
 
     public void SetVelocity(float xVel, float yVel)
@@ -130,9 +151,25 @@ public class Player : MonoBehaviour
     private void HandleCollisionDetection()
     {
         isGrounded = Physics2D.Raycast(transform.position, Vector2.down, groundCheckDistance, whatIsGround);
-        wallDetected = Physics2D.Raycast(transform.position, Vector2.right * facingDirection, wallCheckDistance, whatIsGround);
+        wallDetected = Physics2D.Raycast(primaryWallCheck.position, Vector2.right * facingDirection, wallCheckDistance, whatIsGround) 
+                        && Physics2D.Raycast(secondaryWallCheck.position, Vector2.right * facingDirection, wallCheckDistance, whatIsGround);
+        
 
         Debug.Log("isGrounded");
+    }
+
+    public void EnterAttackStateWithDelay()
+    {
+        if (queuedAttackCo != null)
+            StopCoroutine(queuedAttackCo);
+
+        queuedAttackCo = StartCoroutine(EnterAttackStateWithDelayCo());
+    }
+
+    private IEnumerator EnterAttackStateWithDelayCo()
+    {
+        yield return new WaitForEndOfFrame();
+        stateMachine.ChangeState(attackState);
     }
 
 
@@ -140,7 +177,8 @@ public class Player : MonoBehaviour
     void OnDrawGizmos()
     {
         Gizmos.DrawLine(transform.position, transform.position + new Vector3(0, -groundCheckDistance, 0));
-        Gizmos.DrawLine(transform.position, transform.position + new Vector3(wallCheckDistance * facingDirection, 0, 0));
+        Gizmos.DrawLine(primaryWallCheck.position, primaryWallCheck.position + new Vector3(wallCheckDistance * facingDirection, 0, 0));
+        Gizmos.DrawLine(secondaryWallCheck.position, secondaryWallCheck.position + new Vector3(wallCheckDistance * facingDirection, 0, 0));
 
     }
 }
