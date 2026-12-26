@@ -25,6 +25,8 @@ public class Player : MonoBehaviour
 
     public Player_AttackState attackState { get; private set;}
 
+    public Player_JumpAttackState jumpAttackState { get; private set; }
+
     public Vector2 moveInput { get; private set; }
 
     private bool facingRight = true;
@@ -48,6 +50,7 @@ public class Player : MonoBehaviour
 
     [Header("Attack Velocity")]
     public Vector2[] attackVelocity;
+    public Vector2 jumpAttackVelocity;
     public float attackVelocityDuration = 0.1f;
 
     public float comboResetTime = 1f;
@@ -82,6 +85,7 @@ public class Player : MonoBehaviour
         wallJumpState = new Player_WallJumpState(this, stateMachine , "jumpFall");
         dashState = new Player_DashState(this , stateMachine , "dash");
         attackState = new Player_AttackState(this, stateMachine , "attack");
+        jumpAttackState = new Player_JumpAttackState(this, stateMachine , "jumpAttack");
 
     }
 

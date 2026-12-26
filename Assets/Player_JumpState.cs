@@ -25,7 +25,7 @@ public class Player_JumpState : Player_AirborneState
     {
         base.Update();
 
-        if(rb.linearVelocity.y < 0)
+        if(rb.linearVelocity.y < 0 && stateMachine.currentState != player.jumpAttackState)
         {
             stateMachine.ChangeState(player.fallState);
         }
