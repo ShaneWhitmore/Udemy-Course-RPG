@@ -38,8 +38,21 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Background
+    uniqueID: 4181758891
+    locked: 0
+  - name: Background_Town
+    uniqueID: 657064419
+    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Ground
+    uniqueID: 2828510121
+    locked: 0
+  - name: Player
+    uniqueID: 529863725
+    locked: 0
   m_RenderingLayers:
   - Default
+  m_MigratedRenderPipelines: []
