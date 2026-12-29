@@ -14,7 +14,7 @@ public class ParallaxBackground : MonoBehaviour
     {
         mainCam = Camera.main;
         camHalfWidth = mainCam.orthographicSize * mainCam.aspect;
-        CalculateBackgroundWidth();
+        InisializeLayers();
     }
 
     void FixedUpdate()
@@ -34,7 +34,7 @@ public class ParallaxBackground : MonoBehaviour
         }
     }
 
-    private void CalculateBackgroundWidth()
+    private void InisializeLayers()
     {
         foreach(ParallaxLayer layer in backgroundLayers)
         {

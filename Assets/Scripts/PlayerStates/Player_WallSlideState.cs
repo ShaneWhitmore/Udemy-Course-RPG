@@ -22,6 +22,9 @@ public class Player_WallSlideState : EntityState
         if (player.isGrounded)
         {
             stateMachine.ChangeState(player.idleState);
+
+            if(player.facingDirection != player.moveInput.x)
+                player.Flip();
         }
 
         // if(player.moveInput.x != 0)
